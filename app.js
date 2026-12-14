@@ -2,7 +2,7 @@
 /* ZH League — screens. Scores/sync: league.js (ZH). Votes/accusations/complaints: social.js (ZS). */
 (() => {
   const $ = (id) => document.getElementById(id);
-  const VERSION = 48;                                 // keep equal to CACHE in sw.js ("zh-league-v48")
+  const VERSION = 49;                                 // keep equal to CACHE in sw.js ("zh-league-v49")
   // Tiny safe DOM builder: text is always inserted as text, never as HTML.
   function h(tag, props, ...kids) {
     const el = document.createElement(tag);
@@ -264,7 +264,7 @@
       }
     });
     box.append(card);
-    box.append(h("p", { class: "rules" }, "Win +3 · Loss −1 · Skipped a night −0.5 · Tap a player for stats"));
+    box.append(h("p", { class: "rules" }, "Win +3 · Loss −1 · Tap a player for stats"));
     const ended = doc.seasons.filter((s) => s.endTs).sort((a, b) => b.endTs - a.endTs);
     const hof = h("div", { class: "card" }, h("h2", {}, "Hall of Fame (and Shame)"));
     ended.forEach((s) => {
@@ -332,7 +332,7 @@
         if (confirm("Delete this set?")) change("Delete set", (d) => d.deleted.push(g.id)); } }, "✕") : h("span"))));
     if (!rep.games.length) games.append(h("p", { class: "note" }, "No sets yet."));
     panel.append(games);
-    if (rep.absent.length) panel.append(h("div", { class: "absent" }, "−0.5 for skipping: " + rep.absent.map(aka).join(", ")));
+    if (rep.absent.length) panel.append(h("div", { class: "absent" }, "No-shows: " + rep.absent.map(aka).join(", ")));
     const lines = ZH.roastLines(doc, n);
     const said = ZS.radioStatements(events, n.id);
     if (lines.length || said.length) panel.append(radioTicker(n.id, lines, said));
@@ -810,7 +810,7 @@
     list.forEach((p) => {
       const active = ZH.isActiveNow(p);
       card.append(h("div", { class: "prow" }, h("div", { class: "badge" }, ZH.sigOf(p)),
-        h("div", { class: "who" }, h("b", {}, nm(p), p.role === "super" ? h("span", { class: "tag" }, "SUPER") : p.admin ? h("span", { class: "tag" }, "ADMIN") : null), h("small", {}, active ? "active" : "on leave (no −0.5)")),
+        h("div", { class: "who" }, h("b", {}, nm(p), p.role === "super" ? h("span", { class: "tag" }, "SUPER") : p.admin ? h("span", { class: "tag" }, "ADMIN") : null), h("small", {}, active ? "active" : "on leave (not a no-show)")),
         h("button", { class: "chip", type: "button", onclick: () => { editPlayer = editPlayer === p.id ? null : p.id; render(); } }, "Edit")));
       if (editPlayer === p.id) card.append(playerEditor(p));
     });
@@ -852,7 +852,7 @@
           if (active) x.inactive.push({ from: now, to: null }); else { const open = x.inactive.find((r) => r.to == null); if (open) open.to = now; }
           x.updatedAt = now;
         });
-        toast(active ? `${nm(p)} is on leave. No −0.5 while away.` : `${nm(p)} is back. ${gla()}`); editPlayer = null;
+        toast(active ? `${nm(p)} is on leave. Not counted as a no-show while away.` : `${nm(p)} is back. ${gla()}`); editPlayer = null;
       } }, active ? "Mark as on leave (inactive)" : "Mark as active again"));
       if (isSuper() || (!p.admin && p.role !== "super")) wrap.append(h("button", { class: "btn secondary", type: "button", onclick: () => {
         if (!confirm(`Make a new ID code for ${nm(p)}? Their old code stops working${p.id === me ? " (including on your other phones)" : ""}.`)) return;

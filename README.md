@@ -9,5 +9,5 @@ League data lives in a separate private repo and is reached with a shared key
 generated in the app; codes are stored only as salted hashes, plus a copy
 sealed for the super admin.
 
-Scoring: win +3 · loss −1 · skipped a night with sets −0.5.
+Scoring: win +3 · loss −1. Skipping a night costs nothing (no-shows are only counted).
 Original art and jokes; not affiliated with EA or the Command & Conquer series.

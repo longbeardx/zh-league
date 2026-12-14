@@ -11,9 +11,9 @@
  *   deleted  [ids]            removals, remembered so stale copies can't bring them back
  *   epoch    number           bumped by "restore"; an older-epoch copy is discarded
  *
- * Scoring per season: each winner +3, each loser -1. On a night where games
- * were played, every player who was eligible (joined before the night, not
- * marked inactive) but played no game gets -0.5.
+ * Scoring per season: each winner +3, each loser -1. No points are taken for
+ * skipping a night: a no-show (eligible = joined before the night, not on leave,
+ * but played no set on a night with sets) is only counted, for stats and jokes.
  */
 const ZH = (() => {
   const emptyDoc = () => ({ version: 1, epoch: 0, players: [], seasons: [], nights: [], games: [], deleted: [] });
@@ -59,7 +59,7 @@ const ZH = (() => {
   const nightsOf = (doc, sid) => doc.nights.filter((n) => n.seasonId === sid).sort((a, b) => a.ts - b.ts);
   const gamesOf = (doc, nid) => doc.games.filter((g) => g.nightId === nid).sort((a, b) => a.ts - b.ts);
 
-  // One night: who won/lost what, who was absent (-0.5)
+  // One night: who won/lost what, who was absent (no-shows; no points lost)
   function nightReport(doc, night) {
     const games = gamesOf(doc, night.id), per = {}, played = new Set();
     const get = (id) => (per[id] = per[id] || { w: 0, l: 0 });
@@ -72,7 +72,7 @@ const ZH = (() => {
     return { games, per, absent };
   }
 
-  // Season table. Points kept as integer halves (x2) so -0.5 never drifts.
+  // Season table. Points kept as integer halves (x2), a leftover from the old −0.5 rule.
   function standings(doc, sid) {
     const rows = new Map();
     const row = (id) => {
@@ -83,7 +83,7 @@ const ZH = (() => {
     for (const n of nights) {
       const rep = nightReport(doc, n);
       Object.keys(rep.per).forEach((id) => { row(id).nightsPlayed++; });
-      rep.absent.forEach((id) => { const r = row(id); r.half -= 1; r.absences++; });
+      rep.absent.forEach((id) => { row(id).absences++; });
       for (const g of rep.games) {
         const win = g.winner === "A" ? g.teamA : g.teamB, lose = g.winner === "A" ? g.teamB : g.teamA;
         for (const id of win) {
@@ -190,12 +190,12 @@ const ZH = (() => {
       "{a} finished {w}–{l}. He won some and is acting like it was a tournament.",
     ],
     absent: [
-      "{a} skipped the night: −0.5 and a formal letter from the Department of Justice.",
+      "{a} skipped the night. A formal letter from the Department of Justice is on its way.",
       "{a} was absent. Sources say he was “practicing”. Sources are lying.",
       "{a} didn't show up. His tanks are still waiting at the base.",
       "{a} missed the night. The worker he left behind is still building a barracks.",
       "{a} skipped the night. His Patriots stood guard over an empty base.",
-      "{a} wasn't here. −0.5 and a strongly worded letter.",
+      "{a} wasn't here. A strongly worded letter has been sent.",
       "{a} missed the night. “Something came up.” Something always comes up.",
       "{a} didn't show. His chair filed a complaint.",
       "{a} was absent. The others took turns pretending to be scared of him.",
@@ -334,13 +334,13 @@ const ZH = (() => {
       "{a}'s night: {l} losses and one long sigh.",
     ],
     nightAbsentOne: [
-      "{a} skipped last night. The −0.5 has been mailed.",
+      "{a} skipped last night. A strongly worded letter has been mailed.",
       "{a} missed last night's action. His excuse is still loading.",
       "No sign of {a} last night. His Patriots held the base alone.",
     ],
     nightAbsentMany: [
       "{n} generals skipped last night. Desertion charges pending.",
-      "Last night's attendance: poor. {n} no-shows, −0.5 each.",
+      "Last night's attendance: poor. {n} no-shows. Names have been taken.",
       "{n} empty chairs last night. The GLA workers sat in them.",
     ],
     nightUpset: [
